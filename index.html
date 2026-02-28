@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Special Question 💕</title>
+<style>
+/* Background Gradient */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #ff9aef, #c471ed, #fbc2eb);
+    background-size: 400% 400%;
+    animation: gradientBG 8s ease infinite;
+    overflow: hidden;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Containers */
+.container {
+    text-align: center;
+    color: white;
+    position: relative;
+    z-index: 1;
+}
+
+/* Buttons */
+button {
+    padding: 12px 28px;
+    margin: 15px;
+    font-size: 18px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.yes { background-color: #ff4da6; color: white; }
+.no { background-color: #9b59b6; color: white; }
+button:hover { transform: scale(1.1); }
+
+/* Stickers */
+.stickers { font-size: 40px; margin-bottom: 15px; }
+
+/* Popup */
+.popup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    color: #c471ed;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    text-align: center;
+    width: 300px;
+    z-index: 2;
+}
+
+.popup button {
+    background: #ff4da6;
+    color: white;
+    margin-top: 15px;
+}
+
+/* Floating Hearts */
+.heart {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #ff4da6;
+    transform: rotate(45deg);
+    animation: float 5s linear infinite;
+    opacity: 0.8;
+}
+
+.heart:before, .heart:after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: #ff4da6;
+    border-radius: 50%;
+}
+
+.heart:before { top: -10px; left: 0; }
+.heart:after { left: 10px; top: 0; }
+
+@keyframes float {
+    0% { transform: translateY(0) rotate(45deg); opacity:0.8;}
+    50% { opacity:1; }
+    100% { transform: translateY(-500px) rotate(45deg); opacity:0; }
+}
+
+/* Envelope Animation */
+#envelope {
+    width: 200px;
+    height: 120px;
+    background: #ff4da6;
+    border-radius: 10px;
+    position: relative;
+    margin: 20px auto;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#envelope:before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-left: 100px solid transparent;
+    border-right: 100px solid transparent;
+    border-bottom: 60px solid #ff77c9;
+    top: -60px;
+}
+
+#letterPage {
+    display: none;
+    flex-direction: column;
+}
+
+/* Letter Paper */
+.letter-paper {
+    max-width: 450px;
+    margin: 30px auto;
+    padding: 30px;
+    background: rgba(255,255,255,0.95);
+    color: #c471ed;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    font-size: 18px;
+    line-height: 1.6;
+    text-align: left;
+    border: 5px solid pink;
+    border-radius: 20px;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    opacity: 0;
+    transform: translateY(-50px);
+    transition: all 1s ease;
+}
+
+/* Heart Border Corners */
+.letter-paper::before, .letter-paper::after {
+    content: "💖💖💖";
+    position: absolute;
+    font-size: 24px;
+}
+
+.letter-paper::before { top: -20px; left: 10px; }
+.letter-paper::after { bottom: -20px; right: 10px; }
+
+/* Scrollable content inside letter */
+.letter-content {
+    max-height: 250px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<!-- Floating Hearts -->
+<div id="hearts"></div>
+
+<!-- Main Page -->
+<div class="container" id="mainPage">
+    <div class="stickers">💖🧸🌸💞✨</div>
+    <h1>mere bhai ki bandi banegi kya? 💌</h1>
+    <button class="yes" onclick="showEnvelope()">Yes 💗</button>
+    <button class="no" onclick="showPopup()">No 💜</button>
+</div>
+
+<!-- Popup -->
+<div class="popup" id="popupBox">
+    <p>
+        I know you would choose this 😌💖<br><br>
+        Now go back and click YES — you would get a surprise by my side ✨
+    </p>
+    <button onclick="closePopup()">Close</button>
+</div>
+
+<!-- Letter Page -->
+<div class="container" id="letterPage">
+    <h1>You Said YES! 💖✨</h1>
+    <div id="envelope" onclick="openLetter()">💌 Click me to open your letter!</div>
+    <div class="letter-paper" id="letterPaper">
+        <div class="letter-content" id="letterBox"></div>
+    </div>
+</div>
+
+<script>
+/* Popup Functions */
+function showPopup() { document.getElementById("popupBox").style.display = "block"; }
+function closePopup() { document.getElementById("popupBox").style.display = "none"; }
+
+/* Floating Hearts Animation */
+const heartsContainer = document.getElementById("hearts");
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.animationDuration = 3 + Math.random() * 3 + "s";
+    heartsContainer.appendChild(heart);
+    setTimeout(() => { heart.remove(); }, 5000);
+}
+setInterval(createHeart, 400);
+
+/* Show Envelope */
+function showEnvelope() {
+    document.getElementById("mainPage").style.display = "none";
+    document.getElementById("letterPage").style.display = "flex";
+}
+
+/* Typing Letter Animation */
+const letterText = `Hey khusha babyyy 💌,
+
+You are such a wonderful person and I really admire you and i love youuu soo much babyyyyy like a lot.you are shine to my this dark world...you really matter to me very much...I’ve been meaning to tell you this for a while…okk so all that is planning to propose you was a prank...well i enojyed your reaction..okk so ik your birthday is coming and well bhot kuch suprise plan kiya h meine hope sab ho jaaye..you do not know how much i am exicted for you birthday more than you ig...maybe this could be our 
+last birthday together just joking aree lamba chalega apna ekdum end last tak dw..me to khai nahi jaa rahi hu...yarrrr i don't know
+but i am missing you so much...mujhe hug chaiye abhi..okk so abhi ismeitna hi baki you will get you suprises on you birthday which is just 4days away.... ye pre birthday gift tha...heeheeeheee khusha babyyyyyyygift chaiye kya.... i will be waiting ki tu holi pe aa paye..chal ab ache se padhle paper acha dena h..ik ye letter itna acha nahi h par ye website bana hi bhot mushkil tha ab kuch likhna to samjh aa hi nahi raha h  btw tune yes kar diya..heeeheeeeheeeee.yehhhhhhhhhhhhh so in end...wait wait 
+
+        happyyyyyy birthdayyyyy babyyyyyygirlllll 💖✨  
+💖✨
+Can’t wait to see your smile!
+
+From Krishapieeeee 💖`;
+
+/* Open Letter from Envelope */
+function openLetter() {
+    const envelope = document.getElementById("envelope");
+    envelope.style.display = "none";
+    const letterPaper = document.getElementById("letterPaper");
+    letterPaper.style.opacity = 1;
+    letterPaper.style.transform = "translateY(0)";
+
+    const letterBox = document.getElementById("letterBox");
+    letterBox.textContent = ""; // clear previous text
+    let index = 0;
+
+    function typeLetter() {
+        if (index < letterText.length) {
+            letterBox.textContent += letterText.charAt(index);
+            index++;
+            setTimeout(typeLetter, 50);
+        }
+    }
+    typeLetter();
+}
+</script>
+
+</body>
+</html>
